@@ -268,39 +268,21 @@ trades = pd.DataFrame(result)
 
 
 
-trades["call_entry_exp"]        = trades["call_entry"] * 0.001625
-trades["put_entry_exp"]         = trades["put_entry"] * 0.001625
-trades["call_exit_exp"]         = trades["call_exit"] * 0.00055
-trades["put_exit_exp"]          = trades["put_exit"] * 0.00055
-trades["call_hedge_entry_exp"]  = trades["call_hedge_entry"] * 0.00055
-trades["put_hedge_entry_exp"]   = trades["put_hedge_entry"] * 0.00055
-trades["call_hedge_exit_exp"]   = trades["call_hedge_exit"] * 0.001625
-trades["put_hedge_exit_exp"]    = trades["put_hedge_exit"] * 0.001625
 
-trades["total_exp"] = (
-    trades["call_entry_exp"] +
-    trades["put_entry_exp"] +
-    trades["call_exit_exp"] +
-    trades["put_exit_exp"] +
-    trades["call_hedge_entry_exp"] +
-    trades["put_hedge_entry_exp"] +
-    trades["call_hedge_exit_exp"] +
-    trades["put_hedge_exit_exp"]
-)
 
-trades["net_pnl"]    = trades["pnl"] - trades["total_exp"]
-trades["pnl_amount"] = trades["net_pnl"] * 75
+trades["net_pnl"]    = trades["pnl"] * 75
+
 
 
 
 trades["trade_date"] = trades["entry_time"].dt.normalize()
 trades.to_csv('trades.csv')
-daily_pnl     = trades.groupby("trade_date")["pnl_amount"].sum()
+daily_pnl     = trades.groupby("trade_date")["net_pnl"].sum()
 daily_returns = (daily_pnl / CAPITAL).sort_index()
 
 qs.reports.html(
     returns=daily_returns,
-    title="Short Straddle Strategy",
-    output='Short Straddle Strategy.html'
+    title="Intraday Short ironfly Strategy",
+    output='Intraday Short ironfly Strategy.html'
 )
 
